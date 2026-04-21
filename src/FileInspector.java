@@ -1,15 +1,51 @@
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
-public class Main {
-    public static void main(String[] args) {
-        //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-        // to see how IntelliJ IDEA suggests fixing it.
-        System.out.printf("Hello and welcome!");
+import javax.swing.*;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.util.List;
 
-        for (int i = 1; i <= 5; i++) {
-            //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-            // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-            System.out.println("i = " + i);
+public class FileInspector {
+    public static void main(String[] args) {
+
+        JFileChooser chooser = new JFileChooser();
+        chooser.setCurrentDirectory(new File("src"));
+
+        int result = chooser.showOpenDialog(null);
+
+        if (result == JFileChooser.APPROVE_OPTION) {
+            File selectedFile = chooser.getSelectedFile();
+
+            int lineCount = 0;
+            int wordCount = 0;
+            int charCount = 0;
+
+            try {
+
+                List<String> lines = Files.readAllLines(selectedFile.toPath());
+
+                for (String line : lines) {
+                    System.out.println(line);
+                    lineCount++;
+
+                    if (!line.trim().isEmpty()) {
+                        String[] words = line.trim().split("\\s+");
+                        wordCount += words.length;
+                    }
+
+                    charCount += line.length();
+                }
+
+                System.out.println("\n--- FILE SUMMARY ---");
+                System.out.println("File Name: " + selectedFile.getName());
+                System.out.println("Lines: " + lineCount);
+                System.out.println("Words: " + wordCount);
+                System.out.println("Characters: " + charCount);
+
+            } catch (IOException e) {
+                System.out.println("Error reading file.");
+            }
+        } else {
+            System.out.println("No file selected.");
         }
     }
 }
